@@ -1,0 +1,14 @@
+# Lower bounds only for now. After your first successful install, run
+#   pip freeze > requirements-lock.txt
+# and commit that file so experiments are reproducible.
+numpy>=1.26
+pandas>=2.1
+pyyaml>=6.0
+tqdm>=4.66
+scikit-learn>=1.4
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+pymupdf>=1.24
+streamlit>=1.36
+plotly>=5.20
+pytest>=8.0

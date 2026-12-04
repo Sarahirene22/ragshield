@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets - never commit these
+.env
+*.key
+secrets*
+
+# Large / generated files (keep folders via .gitkeep)
+data/raw/*
+data/processed/*
+data/kb_pdfs/*
+results/*
+*.faiss
+*.index
+models/
+!.gitkeep
