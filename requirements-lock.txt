@@ -51,8 +51,7 @@ pytest==9.2.0
 python-dateutil==4.0.0
 python-multipart==0.0.34
 PyYAML==6.0.4
-# Editable install with no version control (ragshield==0.1.0)
--e /Users/sarahireneriya/Downloads/ragshield
+-e git+https://github.com/Sarahirene22/ragshield.git@81607fd557f4ae68117454d5975d6e241d151972#egg=ragshield
 referencing==0.37.0
 regex==2026.12.2
 requests==2.34.2
