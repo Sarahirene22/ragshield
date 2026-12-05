@@ -5,15 +5,17 @@ seed: 42
 paths:
   kb_pdfs_dir: data/kb_pdfs      # NIST / OWASP / MITRE PDFs go here (not committed)
   processed_dir: data/processed  # chunks, embeddings, index
-  results_dir: results           # overridden on Colab to Google Drive (see config.py)
+  results_dir: results           # results folder (can be overridden, see config.py)
+  db_path: data/processed/ragshield.db  # SQLite database (not committed)
 
 retrieval:
   embedding_model: sentence-transformers/all-MiniLM-L6-v2
   chunk_size: 500        # characters, first guess; tuned later
   chunk_overlap: 80
   top_k: 4
+  method: tfidf          # "tfidf" or "dense"
 
 generation:
-  backend: ollama        # "ollama" (local laptop) or "hf" (Colab); wired up in Milestone 2
+  backend: ollama        # "ollama" (local, default) or "api" (optional); wired up in a later milestone
   temperature: 0.0       # deterministic output for reproducible experiments
   max_new_tokens: 300

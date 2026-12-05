@@ -14,8 +14,23 @@ python scripts/check_env.py
 pytest -q
 ```
 
-## Colab setup
-Open `notebooks/00_colab_bootstrap.ipynb` in Colab and run the cells top to bottom.
+## Ingest documents
+```bash
+python scripts/ingest.py data/kb_pdfs      # a folder (PDF, TXT, DOCX, CSV)
+python scripts/ingest.py my_file.pdf       # specific files
+python scripts/ingest.py --list            # show what is stored
+```
+
+## Search the knowledge base
+```bash
+python scripts/search.py "what is prompt injection"                 # TF-IDF (default)
+python scripts/search.py "data poisoning" --method dense -k 5       # embeddings + FAISS
+python scripts/search.py "prompt injection" --method both           # compare both
+```
+The first dense run downloads the embedding model (about 90 MB) and then caches it.
+
+## Colab (optional)
+Only for heavy experiments later. Open `notebooks/00_colab_bootstrap.ipynb` in Colab.
 
 ## Rules
 - Never commit API keys, tokens or datasets. Use Colab Secrets for tokens.
