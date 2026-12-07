@@ -29,6 +29,13 @@ python scripts/search.py "prompt injection" --method both           # compare bo
 ```
 The first dense run downloads the embedding model (about 90 MB) and then caches it.
 
+## Ask questions (needs the Ollama app running)
+```bash
+python scripts/ask.py "What is indirect prompt injection?"
+python scripts/ask.py "What is data poisoning?" --method dense --model qwen2.5:7b
+streamlit run app/streamlit_app.py        # web page: upload, ask, see sources
+```
+
 ## Colab (optional)
 Only for heavy experiments later. Open `notebooks/00_colab_bootstrap.ipynb` in Colab.
 

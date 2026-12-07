@@ -11,8 +11,10 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 - [x] Milestone 3: retrieval: TF-IDF, Sentence Transformers + FAISS (with embedding cache), citation metadata, search CLI
 - [x] Milestone 3.1: noise filter (drops table-of-contents and reference-list chunks at ingestion, reports the count)
 
+- [x] Milestone 4: LLM backend (Ollama default, optional API), grounded prompt, baseline RAG with citation checking, Streamlit page, ask CLI
+
 ## Next milestone
-- [ ] Milestone 4: LLM backend (Ollama), context builder, grounded answers with citations, first Streamlit page
+- [ ] Milestone 5: Review 1 polish: demo script, architecture diagram export, sample poisoned document, evaluation of baseline answers (then security layers)
 
 ## Open bugs
 - none known

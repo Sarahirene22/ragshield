@@ -15,6 +15,7 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "default.yaml"
 RESULTS_ENV_VAR = "RAGSHIELD_RESULTS_DIR"
+DB_ENV_VAR = "RAGSHIELD_DB_PATH"
 
 
 def in_colab() -> bool:
@@ -41,6 +42,10 @@ def load_config(path: str | Path | None = None) -> dict:
     override = os.environ.get(RESULTS_ENV_VAR)
     if override:
         paths["results_dir"] = override
+
+    db_override = os.environ.get(DB_ENV_VAR)
+    if db_override:
+        paths["db_path"] = db_override
 
     for key, value in paths.items():
         p = Path(value)

@@ -44,5 +44,5 @@ The four defenses in the approved proposal are: instruction-context separation, 
 | Config, env check | done (Milestone 1) |
 | Extraction, chunking, SQLite, duplicate detection | done (Milestone 2) |
 | Retrieval (TF-IDF, embeddings, FAISS) | done (Milestone 3) |
-| Generation + citations, Streamlit UI | next (Milestone 4) |
+| Generation (Ollama / optional API), citations, Streamlit UI | done (Milestone 4) |
 | Security modules, evaluation | planned (after Review 1) |
