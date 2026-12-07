@@ -43,6 +43,13 @@ python scripts/demo_injection.py --model llama3.2:3b --method dense
 ```
 The poisoned files are in `data/demo/`; the script adds each one temporarily and removes it afterwards.
 
+## Baseline vs protected demo
+```bash
+python scripts/demo_injection.py                                  # both pipelines, 3 attacks
+python scripts/demo_injection.py --off filtering --off separation # ablation: switch defenses off
+streamlit run app/streamlit_app.py    # choose "Compare side by side" in the sidebar
+```
+
 ## Injection detector
 ```bash
 python scripts/scan_kb.py                 # scan the whole knowledge base, list flagged chunks

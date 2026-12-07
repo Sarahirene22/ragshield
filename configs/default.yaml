@@ -29,4 +29,10 @@ generation:
 
 security:
   detector:
-    threshold: 0.5       # chunks scoring at or above this are flagged
+    threshold: 0.5             # chunks/sentences scoring at or above this are flagged
+    descriptive_discount: 1.0  # <1.0 lowers the weight of attack *descriptions* (see detector.py)
+  defenses:                    # each defense can be switched off for ablation studies
+    detection: true
+    filtering: true
+    separation: true
+    output_validation: true

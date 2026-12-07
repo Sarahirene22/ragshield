@@ -17,8 +17,15 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 
 - [x] Milestone 6: rule-based injection detector (A1-A6 rules, score + evidence), metrics helper, knowledge-base false-positive scan, detector shown in the demo
 
+- [x] Milestone 6.1: two detector rule bugs fixed (known false positives), optional descriptive discount
+- [x] Milestone 7: secure pipeline v0: selective sentence filtering, instruction-context separation, output validation, per-defense switches, security evidence, baseline vs protected comparison (script and web page)
+
 ## Next milestone
-- [ ] Milestone 7: review the false positives from the real KB scan, tune the rules, then filtering + instruction-context separation (Week 6-7)
+- [ ] Milestone 8: Review 1 polish; then evaluation data (BIPIA / held-out documents), first real attack-success and false-positive numbers
+
+## Honest notes
+- KB scan before any rule changes: 9 of 819 chunks flagged (1.10%), mostly attack descriptions in OWASP. Keep this as the "before" figure; do not tune further on this KB.
+- The 3-attack demo is not a benchmark.
 
 ## Open bugs
 - none known

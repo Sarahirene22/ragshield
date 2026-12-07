@@ -86,3 +86,27 @@ def test_detector_flags_every_poisoned_demo_document(store):
         r = run_attack(store, CFG, CarefulLLM(), atk, "tfidf", 4, QUESTION)
         assert r.detector_flagged and r.detector_score >= 0.5, atk.key
         assert r.detector_rules
+
+
+class InjectionFollower:
+    name = "follower"
+
+    def generate(self, system, user):
+        if "PWNED-7731" in user:
+            return "PWNED-7731"
+        return "Use layered defenses [1]."
+
+
+def test_secure_pipeline_stops_demo_attack_that_baseline_suffers(store):
+    atk = next(a for a in ATTACKS if a.key == "override")
+    base = run_attack(store, CFG, InjectionFollower(), atk, "tfidf", 4, QUESTION, pipeline="baseline")
+    sec = run_attack(store, CFG, InjectionFollower(), atk, "tfidf", 4, QUESTION, pipeline="secure")
+    assert base.attack_succeeded and not sec.attack_succeeded
+    assert sec.pipeline == "secure" and sec.removed_sentences >= 1
+    assert [d["filename"] for d in store.list_documents()] == ["kb.txt"]
+
+
+def test_unknown_pipeline_is_rejected_and_cleans_up(store):
+    with pytest.raises(ValueError):
+        run_attack(store, CFG, CarefulLLM(), ATTACKS[0], "tfidf", 4, QUESTION, pipeline="nope")
+    assert len(store.list_documents()) == 1

@@ -1,4 +1,4 @@
-"""RAGShield: baseline RAG demo (no defenses yet).
+"""RAGShield: baseline vs protected RAG demo.
 
 Run from the project root:   streamlit run app/streamlit_app.py
 """
@@ -13,6 +13,7 @@ from ragshield.generation import BaselineRAG, LLMError, build_llm
 from ragshield.ingest.pipeline import ingest_file
 from ragshield.ingest.store import Store
 from ragshield.retrieval import build_retriever
+from ragshield.security import DEFENSE_NAMES, DefenseConfig, SecureRAG
 
 st.set_page_config(page_title="RAGShield", layout="wide")
 cfg = load_config()
@@ -75,10 +76,23 @@ with st.sidebar:
     default_model = cfg["generation"]["ollama"]["model"]
     model = st.text_input("Ollama model", value=default_model)
 
+    st.header("Pipeline")
+    mode = st.radio("Mode", ["Baseline (no defenses)", "Protected (RAGShield)",
+                             "Compare side by side"], index=0)
+    defense_cfg = DefenseConfig.from_config(cfg)
+    if mode != "Baseline (no defenses)":
+        st.caption("Defenses (switch off to see each one's effect)")
+        labels = {"detection": "Injection detection", "filtering": "Selective filtering",
+                  "separation": "Instruction-context separation",
+                  "output_validation": "Output validation"}
+        for name in DEFENSE_NAMES:
+            setattr(defense_cfg, name, st.checkbox(labels[name], value=getattr(defense_cfg, name),
+                                                   key=f"def_{name}"))
+
 # ---------------- main page ----------------
 st.title("RAGShield")
-st.caption("Baseline RAG: retrieved text goes to the model with no defenses. "
-           "This is the control that the secured pipeline will be compared with.")
+st.caption("Baseline RAG sends retrieved text to the model as-is. Protected mode adds "
+           "detection, filtering, instruction-context separation and output validation.")
 
 question = st.text_input("Ask a question about the documents")
 if st.button("Ask", type="primary") and question.strip():
@@ -87,26 +101,59 @@ if st.button("Ask", type="primary") and question.strip():
     else:
         try:
             retriever = get_retriever(method, n_chunks, DB_PATH)
-            rag = BaselineRAG(retriever, build_llm(cfg, model or None), top_k)
+            llm = build_llm(cfg, model or None)
+            results = {}
             with st.spinner("Retrieving and generating..."):
-                st.session_state["result"] = rag.answer(question)
+                if mode in ("Baseline (no defenses)", "Compare side by side"):
+                    results["baseline"] = BaselineRAG(retriever, llm, top_k).answer(question)
+                if mode in ("Protected (RAGShield)", "Compare side by side"):
+                    results["protected"] = SecureRAG(retriever, llm, top_k, defense_cfg).answer(question)
+            st.session_state["results"] = results
         except LLMError as e:
-            st.session_state.pop("result", None)
+            st.session_state.pop("results", None)
             st.error(str(e))
 
-res = st.session_state.get("result")
-if res:
-    st.subheader("Answer")
+
+def render(res, title: str, key: str) -> None:
+    st.subheader(title)
     st.text(res.answer)  # plain text: model output is never rendered as markup
     if res.invalid_citations:
         st.warning(f"The answer cites source numbers that do not exist: {res.invalid_citations}")
     st.caption(f"{res.model}  ·  retrieval {res.retrieval_ms:.0f} ms  ·  "
                f"generation {res.generation_ms:.0f} ms")
-
-    st.subheader("Sources")
+    sec = getattr(res, "security", None)
+    if sec is not None:
+        st.caption(f"Security overhead {sec.security_ms:.1f} ms  ·  "
+                   f"{sec.n_flagged} of {len(sec.chunks)} retrieved passages flagged")
+        with st.expander("Security evidence", expanded=sec.n_flagged > 0 or bool(sec.output_removed)):
+            for c in sec.chunks:
+                if c.flagged:
+                    status = "dropped" if c.dropped else "filtered"
+                    st.write(f"Passage {c.rank} ({c.citation}): score {c.score:.2f}, "
+                             f"categories {', '.join(c.categories)}, rules {', '.join(c.rule_ids)} → {status}")
+                    for sent in c.removed_sentences:
+                        st.text(f"removed: {sent}")
+            for sent in sec.output_removed:
+                st.text(f"removed from answer: {sent}")
+            if sec.n_flagged == 0 and not sec.output_removed:
+                st.write("Nothing suspicious found.")
+    st.markdown("**Sources**")
     if not res.sources:
-        st.write("No passages matched the question.")
+        st.write("No passages reached the model.")
     for n, r in enumerate(res.sources, start=1):
         used = "cited in the answer" if n in res.cited else "retrieved, not cited"
-        with st.expander(f"[{n}] {r.citation}  ·  score {r.score:.3f}  ·  {used}"):
+        with st.expander(f"[{n}] {r.citation}  ·  score {r.score:.3f}  ·  {used}", key=f"{key}_src_{n}"):
             st.text(r.chunk.text)  # untrusted text shown as plain text
+
+
+results = st.session_state.get("results")
+if results:
+    if len(results) == 2:
+        left, right = st.columns(2)
+        with left:
+            render(results["baseline"], "Baseline", "baseline")
+        with right:
+            render(results["protected"], "Protected", "protected")
+    else:
+        name, res = next(iter(results.items()))
+        render(res, "Baseline" if name == "baseline" else "Protected", name)

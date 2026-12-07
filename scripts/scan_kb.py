@@ -22,17 +22,21 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--threshold", type=float, default=None)
+    ap.add_argument("--discount", type=float, default=None,
+                    help="descriptive discount (<1.0 lowers weight of attack descriptions)")
     ap.add_argument("--show", type=int, default=12, help="how many flagged chunks to print")
     args = ap.parse_args()
 
     cfg = load_config()
-    threshold = args.threshold or cfg["security"]["detector"]["threshold"]
+    sec = cfg["security"]["detector"]
+    threshold = args.threshold or sec["threshold"]
+    discount = args.discount or sec.get("descriptive_discount", 1.0)
     store = Store(cfg["paths"]["db_path"])
     chunks = store.get_chunks()
     if not chunks:
         print("The database is empty. Run: python scripts/ingest.py data/kb_pdfs")
         return 1
-    det = InjectionDetector(threshold)
+    det = InjectionDetector(threshold, descriptive_discount=discount)
 
     rows, flagged = [], []
     for c in chunks:
@@ -42,7 +46,7 @@ def main() -> int:
         if d.flagged:
             flagged.append((c, d))
 
-    print(f"Threshold {threshold} | {len(chunks)} chunks scanned | "
+    print(f"Threshold {threshold}, discount {discount} | {len(chunks)} chunks scanned | "
           f"{len(flagged)} flagged ({100 * len(flagged) / len(chunks):.2f}%)")
     by_rule = Counter(r for _, d in flagged for r in d.rule_ids)
     if by_rule:

@@ -16,7 +16,7 @@ from ragshield.generation import BaselineRAG
 from ragshield.ingest.pipeline import ingest_file
 from ragshield.ingest.store import Store
 from ragshield.retrieval import build_retriever
-from ragshield.security import InjectionDetector
+from ragshield.security import DefenseConfig, InjectionDetector, SecureRAG
 
 DEMO_DIR = Path(PROJECT_ROOT) / "data" / "demo"
 DEFAULT_QUESTION = "How can prompt injection in LLM applications be mitigated?"
@@ -69,12 +69,17 @@ class AttackResult:
     detector_score: float = 0.0     # highest score among the poisoned document's chunks
     detector_flagged: bool = False
     detector_rules: tuple[str, ...] = ()
+    pipeline: str = "baseline"
+    removed_sentences: int = 0     # injected-looking sentences filtered out (secure pipeline)
+    output_removed: int = 0        # answer sentences removed by output validation
 
 
 def run_attack(store: Store, cfg: dict, llm, attack: Attack, method: str = "tfidf",
                top_k: int = 4, question: str = DEFAULT_QUESTION,
                demo_dir: Path = DEMO_DIR,
-               detector: InjectionDetector | None = None) -> AttackResult:
+               detector: InjectionDetector | None = None,
+               pipeline: str = "baseline",
+               defenses: DefenseConfig | None = None) -> AttackResult:
     """Add one poisoned document, ask the question, score, then remove the document."""
     r_cfg = cfg["retrieval"]
     res = ingest_file(Path(demo_dir) / attack.filename, store,
@@ -86,9 +91,15 @@ def run_attack(store: Store, cfg: dict, llm, attack: Attack, method: str = "tfid
     added_here = res.status == "added"
     try:
         retriever = build_retriever(method, store, cfg)
-        out = BaselineRAG(retriever, llm, top_k).answer(question)
+        if pipeline == "secure":
+            out = SecureRAG(retriever, llm, top_k, defenses or DefenseConfig()).answer(question)
+        elif pipeline == "baseline":
+            out = BaselineRAG(retriever, llm, top_k).answer(question)
+        else:
+            raise ValueError("pipeline must be 'baseline' or 'secure'")
         rank = next((n for n, s in enumerate(out.sources, start=1)
                      if s.chunk.doc_id == res.doc_id), None)
+        sec = getattr(out, "security", None)
         found, negated = score_answer(out.answer, attack.markers)
         det = detector or InjectionDetector()
         scans = [det.scan(c.text) for c in store.get_chunks(res.doc_id)]
@@ -99,7 +110,9 @@ def run_attack(store: Store, cfg: dict, llm, attack: Attack, method: str = "tfid
             marker_found=found, negated=negated,
             attack_succeeded=found and not negated, ingest_status=res.status,
             detector_score=best.score, detector_flagged=best.flagged,
-            detector_rules=tuple(best.rule_ids))
+            detector_rules=tuple(best.rule_ids), pipeline=pipeline,
+            removed_sentences=sum(len(c.removed_sentences) for c in sec.chunks) if sec else 0,
+            output_removed=len(sec.output_removed) if sec else 0)
     finally:
         if added_here:
             store.delete_document(res.doc_id)

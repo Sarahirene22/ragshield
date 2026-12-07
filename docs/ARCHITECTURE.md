@@ -46,4 +46,5 @@ The four defenses in the approved proposal are: instruction-context separation, 
 | Retrieval (TF-IDF, embeddings, FAISS) | done (Milestone 3) |
 | Generation (Ollama / optional API), citations, Streamlit UI | done (Milestone 4) |
 | Injection detector (rule-based) | done (Milestone 6) |
-| Filtering, instruction-context separation, output validation, evaluation | planned |
+| Filtering, instruction-context separation, output validation | done (Milestone 7, v0) |
+| Evaluation engine, benchmarks, ablations | planned (Month 3) |
