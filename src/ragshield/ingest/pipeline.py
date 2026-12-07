@@ -5,7 +5,7 @@ import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
-from .chunking import chunk_text
+from .chunking import chunk_blocks, chunk_text
 from .extract import SUPPORTED_EXTENSIONS, UnsupportedFormatError, extract
 from .quality import low_quality_reason
 from .store import Store
@@ -55,7 +55,10 @@ def ingest_file(path: str | Path, store: Store, chunk_size: int = 500,
 
     rows, idx, dropped = [], 0, 0
     for seg in doc.segments:
-        for ch in chunk_text(seg.text, chunk_size, overlap):
+        # text files with blank-line-separated blocks are chunked block by block
+        use_blocks = doc.fmt == "txt" and "\n\n" in seg.text
+        chunker = chunk_blocks if use_blocks else chunk_text
+        for ch in chunker(seg.text, chunk_size, overlap):
             if filter_noise and doc.fmt != "csv" and low_quality_reason(ch.text):
                 dropped += 1
                 continue

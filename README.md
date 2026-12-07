@@ -21,6 +21,13 @@ python scripts/ingest.py my_file.pdf       # specific files
 python scripts/ingest.py --list            # show what is stored
 ```
 
+## Add MITRE ATT&CK to the knowledge base
+```bash
+python scripts/fetch_mitre.py            # downloads ATT&CK Enterprise (about 55 MB) and writes a text file
+python scripts/ingest.py data/kb_pdfs    # adds it; files already stored are skipped
+```
+MITRE ATT&CK(R) is (c) The MITRE Corporation, used under the ATT&CK Terms of Use.
+
 ## Search the knowledge base
 ```bash
 python scripts/search.py "what is prompt injection"                 # TF-IDF (default)

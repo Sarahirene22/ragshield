@@ -20,8 +20,10 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 - [x] Milestone 6.1: two detector rule bugs fixed (known false positives), optional descriptive discount
 - [x] Milestone 7: secure pipeline v0: selective sentence filtering, instruction-context separation, output validation, per-defense switches, security evidence, baseline vs protected comparison (script and web page)
 
+- [x] Milestone 8: MITRE ATT&CK Enterprise added to the knowledge base (fetch script, one block per technique), block-aware chunking for structured text files
+
 ## Next milestone
-- [ ] Milestone 8: Review 1 polish; then evaluation data (BIPIA / held-out documents), first real attack-success and false-positive numbers
+- [ ] Review 1 package: demo script, presentable diagram and threat model, slides/report; then Month 3 evaluation
 
 ## Honest notes
 - KB scan before any rule changes: 9 of 819 chunks flagged (1.10%), mostly attack descriptions in OWASP. Keep this as the "before" figure; do not tune further on this KB.

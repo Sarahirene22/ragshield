@@ -4,7 +4,7 @@ import docx
 import pymupdf
 import pytest
 
-from ragshield.ingest.chunking import chunk_text
+from ragshield.ingest.chunking import chunk_blocks, chunk_text
 from ragshield.ingest.extract import UnsupportedFormatError, clean_text, extract
 from ragshield.ingest.pipeline import ingest_directory, ingest_file
 from ragshield.ingest.store import Store
@@ -188,3 +188,33 @@ def test_delete_document_cascades(txt_file, store):
     r = ingest_file(txt_file, store)
     store.delete_document(r.doc_id)
     assert store.count_chunks() == 0 and store.list_documents() == []
+
+
+# ---------- block-aware chunking ----------
+def test_chunk_blocks_never_cuts_a_block_and_packs_short_ones():
+    blocks = ["A" * 200, "B" * 200, "C" * 300, "D" * 100]
+    text = "\n\n".join(blocks)
+    chunks = chunk_blocks(text, 500)
+    assert [c.text for c in chunks] == [blocks[0] + "\n\n" + blocks[1], blocks[2] + "\n\n" + blocks[3]]
+    for c in chunks:
+        assert text[c.start:c.end] == c.text and len(c.text) <= 500
+
+
+def test_chunk_blocks_splits_an_oversized_block_with_correct_offsets():
+    big = ("word " * 300).strip()
+    text = "intro line\n\n" + big
+    chunks = chunk_blocks(text, 200, 40)
+    assert chunks[0].text == "intro line"
+    assert len(chunks) > 3
+    for c in chunks:
+        assert text[c.start:c.end] == c.text
+
+
+def test_txt_with_blank_lines_uses_blocks_in_the_pipeline(tmp_path):
+    p = tmp_path / "blocks.txt"
+    p.write_text("\n\n".join(f"Technique T{i} " + "x" * 300 for i in range(4)))
+    s = Store(":memory:")
+    r = ingest_file(p, s, 500, 80)
+    chunks = s.get_chunks(r.doc_id)
+    assert r.status == "added" and len(chunks) == 4
+    assert all(c.text.startswith("Technique T") for c in chunks)
