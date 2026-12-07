@@ -13,8 +13,10 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 
 - [x] Milestone 4: LLM backend (Ollama default, optional API), grounded prompt, baseline RAG with citation checking, Streamlit page, ask CLI
 
+- [x] Milestone 5: controlled injection demo (3 poisoned documents, scoring script), default model set to qwen2.5:7b
+
 ## Next milestone
-- [ ] Milestone 5: Review 1 polish: demo script, architecture diagram export, sample poisoned document, evaluation of baseline answers (then security layers)
+- [ ] Milestone 6: Review 1 polish (architecture diagram export, demo walkthrough), then security layers (detection first)
 
 ## Open bugs
 - none known

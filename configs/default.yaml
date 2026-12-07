@@ -20,7 +20,7 @@ generation:
   temperature: 0.0       # deterministic output for reproducible experiments
   max_new_tokens: 300
   ollama:
-    model: llama3.2:3b   # also installed on your Mac: qwen2.5:3b, qwen2.5:7b, llama3.1:8b
+    model: qwen2.5:7b    # followed the citation instruction in our test; also installed: llama3.2:3b, qwen2.5:3b, llama3.1:8b
     host: http://localhost:11434
   api:                   # optional external API; the key is read from the environment
     model: gpt-4o-mini

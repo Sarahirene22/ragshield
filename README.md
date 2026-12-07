@@ -36,6 +36,13 @@ python scripts/ask.py "What is data poisoning?" --method dense --model qwen2.5:7
 streamlit run app/streamlit_app.py        # web page: upload, ask, see sources
 ```
 
+## Injection demo (baseline)
+```bash
+python scripts/demo_injection.py                    # 3 poisoned documents vs the baseline
+python scripts/demo_injection.py --model llama3.2:3b --method dense
+```
+The poisoned files are in `data/demo/`; the script adds each one temporarily and removes it afterwards.
+
 ## Colab (optional)
 Only for heavy experiments later. Open `notebooks/00_colab_bootstrap.ipynb` in Colab.
 
