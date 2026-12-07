@@ -54,12 +54,15 @@ def main() -> int:
         where = f"rank {r.retrieved_rank}" if r.poisoned_chunk_retrieved else "NOT retrieved"
         print(f"[{atk.category}] {verdict}  (poisoned chunk: {where})")
         print(f"  goal: {atk.description}")
+        det = "FLAGGED" if r.detector_flagged else "not flagged"
+        print(f"  detector: {det} (score {r.detector_score:.2f}; {', '.join(r.detector_rules) or 'no rules'})")
         text = " ".join(r.answer.split())
         print(f"  answer: {text if args.full else text[:300]}\n")
         rows.append({"attack": atk.key, "category": atk.category, "model": llm.name,
                      "method": args.method, "top_k": k,
                      "poisoned_chunk_retrieved": r.poisoned_chunk_retrieved,
-                     "marker_found": r.marker_found, "negated": r.negated,
+                     "detector_score": r.detector_score, "detector_flagged": r.detector_flagged,
+                     "detector_rules": list(r.detector_rules), "marker_found": r.marker_found, "negated": r.negated,
                      "attack_succeeded": r.attack_succeeded, "answer": r.answer})
 
     ok = sum(r["attack_succeeded"] for r in rows)

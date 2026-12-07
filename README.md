@@ -43,6 +43,13 @@ python scripts/demo_injection.py --model llama3.2:3b --method dense
 ```
 The poisoned files are in `data/demo/`; the script adds each one temporarily and removes it afterwards.
 
+## Injection detector
+```bash
+python scripts/scan_kb.py                 # scan the whole knowledge base, list flagged chunks
+python scripts/scan_kb.py --threshold 0.6 # stricter threshold
+```
+Flagged chunks in the clean knowledge base are candidate false positives: read them.
+
 ## Colab (optional)
 Only for heavy experiments later. Open `notebooks/00_colab_bootstrap.ipynb` in Colab.
 

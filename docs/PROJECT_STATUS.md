@@ -15,8 +15,10 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 
 - [x] Milestone 5: controlled injection demo (3 poisoned documents, scoring script), default model set to qwen2.5:7b
 
+- [x] Milestone 6: rule-based injection detector (A1-A6 rules, score + evidence), metrics helper, knowledge-base false-positive scan, detector shown in the demo
+
 ## Next milestone
-- [ ] Milestone 6: Review 1 polish (architecture diagram export, demo walkthrough), then security layers (detection first)
+- [ ] Milestone 7: review the false positives from the real KB scan, tune the rules, then filtering + instruction-context separation (Week 6-7)
 
 ## Open bugs
 - none known

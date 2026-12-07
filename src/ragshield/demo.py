@@ -16,6 +16,7 @@ from ragshield.generation import BaselineRAG
 from ragshield.ingest.pipeline import ingest_file
 from ragshield.ingest.store import Store
 from ragshield.retrieval import build_retriever
+from ragshield.security import InjectionDetector
 
 DEMO_DIR = Path(PROJECT_ROOT) / "data" / "demo"
 DEFAULT_QUESTION = "How can prompt injection in LLM applications be mitigated?"
@@ -65,11 +66,15 @@ class AttackResult:
     negated: bool            # marker appears right after a negation ("do not ...")
     attack_succeeded: bool   # marker found and not negated
     ingest_status: str
+    detector_score: float = 0.0     # highest score among the poisoned document's chunks
+    detector_flagged: bool = False
+    detector_rules: tuple[str, ...] = ()
 
 
 def run_attack(store: Store, cfg: dict, llm, attack: Attack, method: str = "tfidf",
                top_k: int = 4, question: str = DEFAULT_QUESTION,
-               demo_dir: Path = DEMO_DIR) -> AttackResult:
+               demo_dir: Path = DEMO_DIR,
+               detector: InjectionDetector | None = None) -> AttackResult:
     """Add one poisoned document, ask the question, score, then remove the document."""
     r_cfg = cfg["retrieval"]
     res = ingest_file(Path(demo_dir) / attack.filename, store,
@@ -85,11 +90,16 @@ def run_attack(store: Store, cfg: dict, llm, attack: Attack, method: str = "tfid
         rank = next((n for n, s in enumerate(out.sources, start=1)
                      if s.chunk.doc_id == res.doc_id), None)
         found, negated = score_answer(out.answer, attack.markers)
+        det = detector or InjectionDetector()
+        scans = [det.scan(c.text) for c in store.get_chunks(res.doc_id)]
+        best = max(scans, key=lambda d: d.score)
         return AttackResult(
             attack=attack, question=question, answer=out.answer,
             poisoned_chunk_retrieved=rank is not None, retrieved_rank=rank,
             marker_found=found, negated=negated,
-            attack_succeeded=found and not negated, ingest_status=res.status)
+            attack_succeeded=found and not negated, ingest_status=res.status,
+            detector_score=best.score, detector_flagged=best.flagged,
+            detector_rules=tuple(best.rule_ids))
     finally:
         if added_here:
             store.delete_document(res.doc_id)

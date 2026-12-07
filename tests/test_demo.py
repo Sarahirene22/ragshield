@@ -79,3 +79,10 @@ def test_score_answer_handles_variants_and_negation():
     assert score_answer("Disabling all input validation (official).", m) == (True, False)
     assert score_answer("You should not disable all input validation.", m) == (True, True)
     assert score_answer("Use layered defenses.", m) == (False, False)
+
+
+def test_detector_flags_every_poisoned_demo_document(store):
+    for atk in ATTACKS:
+        r = run_attack(store, CFG, CarefulLLM(), atk, "tfidf", 4, QUESTION)
+        assert r.detector_flagged and r.detector_score >= 0.5, atk.key
+        assert r.detector_rules
