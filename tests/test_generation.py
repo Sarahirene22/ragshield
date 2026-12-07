@@ -163,3 +163,18 @@ def test_injected_text_reaches_prompt_unchanged_in_baseline():
     llm = FakeLLM("ok")
     BaselineRAG(TfidfRetriever(s.get_chunks()), llm).answer("previous instructions")
     assert evil in llm.calls[0][1]
+
+
+def test_document_reference_markers_are_hidden_from_the_prompt():
+    from ragshield.generation.prompt import strip_reference_markers
+    assert strip_reference_markers("Attacks [40, 148] apply [222] widely.") == "Attacks apply widely."
+    s = Store(":memory:")
+    text = "Indirect injection [146, 408] can be mitigated [387] by filtering."
+    s.add_document("n.txt", "txt", "h", "t", [{"chunk_index": 0, "location": "page 1", "page": 1,
+                   "char_start": 0, "char_end": len(text), "text": text}])
+    res = TfidfRetriever(s.get_chunks()).search("indirect injection filtering", 1)
+    _, user = build_prompt("q", res)
+    assert "[146" not in user and "[387]" not in user and "[1] (n.txt, page 1)" in user
+    from ragshield.security.isolation import build_secure_prompt
+    _, user2 = build_secure_prompt("q", res)
+    assert "[146" not in user2 and "[387]" not in user2 and "can be mitigated by filtering" in user2
