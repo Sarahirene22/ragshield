@@ -22,12 +22,14 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 
 - [x] Milestone 8: MITRE ATT&CK Enterprise added to the knowledge base (fetch script, one block per technique), block-aware chunking for structured text files
 
+- [x] Milestone 8.1: evidence panel no longer says "filtered"/"nothing suspicious" when those defenses are off; demo output shows whether the poisoned passage reached the model; MITRE citations show the technique (e.g. T1003 OS Credential Dumping)
+
 ## Next milestone
 - [ ] Review 1 package: demo script, presentable diagram and threat model, slides/report; then Month 3 evaluation
 
 ## Honest notes
 - KB scan before any rule changes: 9 of 819 chunks flagged (1.10%), mostly attack descriptions in OWASP. Keep this as the "before" figure; do not tune further on this KB.
-- The 3-attack demo is not a benchmark.
+- The 3-attack demo is not a benchmark. Baseline result moved from 2 of 3 to 1 of 3 after the prompt fix (7.1) and adding MITRE changed what the model sees, so quote the current run only, and say results are sensitive to small changes.
 
 ## Open bugs
 - none known

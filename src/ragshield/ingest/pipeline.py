@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,6 +19,16 @@ class IngestResult:
     doc_id: int | None = None
     n_chunks: int = 0
     message: str = ""
+
+
+_MITRE_HEAD = re.compile(
+    r"^MITRE ATT&CK (?:technique|tactic) ((?:TA|T)\d{4}(?:\.\d{3})?) (.+?)(?: \(tactic:|\. )")
+
+
+def _block_location(text: str, default: str) -> str:
+    """Use 'T1003 OS Credential Dumping' as the citation label for MITRE blocks."""
+    m = _MITRE_HEAD.match(text)
+    return f"{m.group(1)} {m.group(2)}" if m else default
 
 
 def _sha256_file(path: Path) -> str:
@@ -63,7 +74,9 @@ def ingest_file(path: str | Path, store: Store, chunk_size: int = 500,
                 dropped += 1
                 continue
             rows.append({
-                "chunk_index": idx, "location": seg.location, "page": seg.page,
+                "chunk_index": idx,
+                "location": _block_location(ch.text, seg.location) if use_blocks else seg.location,
+                "page": seg.page,
                 "char_start": ch.start, "char_end": ch.end, "text": ch.text,
             })
             idx += 1

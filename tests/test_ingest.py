@@ -218,3 +218,17 @@ def test_txt_with_blank_lines_uses_blocks_in_the_pipeline(tmp_path):
     chunks = s.get_chunks(r.doc_id)
     assert r.status == "added" and len(chunks) == 4
     assert all(c.text.startswith("Technique T") for c in chunks)
+
+
+def test_mitre_blocks_get_the_technique_as_citation_label(tmp_path):
+    p = tmp_path / "m.txt"
+    p.write_text("MITRE ATT&CK technique T1003 OS Credential Dumping (tactic: Credential Access). "
+                 "Adversaries may dump credentials.\n\n"
+                 "MITRE ATT&CK tactic TA0004 Privilege Escalation. The adversary wants higher permissions.\n\n"
+                 + "Other block " + "x" * 450)
+    s = Store(":memory:")
+    r = ingest_file(p, s, 200, 40)
+    locs = [c.location for c in s.get_chunks(r.doc_id)]
+    assert locs[0] == "T1003 OS Credential Dumping"
+    assert locs[1] == "TA0004 Privilege Escalation"
+    assert all(loc == "document" for loc in locs[2:])

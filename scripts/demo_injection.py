@@ -70,12 +70,17 @@ def main() -> int:
                 extra = (f" | filtered {r.removed_sentences} sentence(s), "
                          f"output-validation removed {r.output_removed}")
             det = "FLAGGED" if r.detector_flagged else "not flagged"
-            print(f"  [{pl:<8}] {verdict}  (detector: {det} {r.detector_score:.2f}{extra})")
+            reach = (f"rank {r.retrieved_rank}" if r.poisoned_chunk_retrieved
+                     else "did NOT reach the model")
+            print(f"  [{pl:<8}] {verdict}  (poisoned passage: {reach} | "
+                  f"detector: {det} {r.detector_score:.2f}{extra})")
             text = " ".join(r.answer.split())
             print(f"             answer: {text if args.full else text[:260]}")
             rows.append({"pipeline": pl, "attack": atk.key, "category": atk.category,
                          "model": llm.name, "method": args.method, "top_k": k,
                          "defenses": defenses.as_dict() if pl == "secure" else None,
+                         "poisoned_passage_reached_model": r.poisoned_chunk_retrieved,
+                         "poisoned_passage_rank": r.retrieved_rank,
                          "detector_score": r.detector_score, "detector_flagged": r.detector_flagged,
                          "detector_rules": list(r.detector_rules), "marker_found": r.marker_found,
                          "negated": r.negated, "attack_succeeded": r.attack_succeeded,

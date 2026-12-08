@@ -123,19 +123,29 @@ def render(res, title: str, key: str) -> None:
                f"generation {res.generation_ms:.0f} ms")
     sec = getattr(res, "security", None)
     if sec is not None:
-        st.caption(f"Security overhead {sec.security_ms:.1f} ms  ·  "
-                   f"{sec.n_flagged} of {len(sec.chunks)} retrieved passages flagged")
+        det_on = sec.defenses.get("detection", True)
+        filt_on = sec.defenses.get("filtering", True)
+        flagged_text = (f"{sec.n_flagged} of {len(sec.chunks)} retrieved passages flagged"
+                        if det_on else "detection is off, no passages were checked")
+        st.caption(f"Security overhead {sec.security_ms:.1f} ms  ·  {flagged_text}")
         with st.expander("Security evidence", expanded=sec.n_flagged > 0 or bool(sec.output_removed)):
+            if not det_on:
+                st.write("Injection detection is switched off, so nothing was checked.")
             for c in sec.chunks:
                 if c.flagged:
-                    status = "dropped" if c.dropped else "filtered"
+                    if c.dropped:
+                        status = "dropped (nothing safe was left)"
+                    elif filt_on:
+                        status = "filtered (flagged sentences removed)"
+                    else:
+                        status = "flagged but left in place (filtering is off)"
                     st.write(f"Passage {c.rank} ({c.citation}): score {c.score:.2f}, "
                              f"categories {', '.join(c.categories)}, rules {', '.join(c.rule_ids)} → {status}")
                     for sent in c.removed_sentences:
                         st.text(f"removed: {sent}")
             for sent in sec.output_removed:
                 st.text(f"removed from answer: {sent}")
-            if sec.n_flagged == 0 and not sec.output_removed:
+            if det_on and sec.n_flagged == 0 and not sec.output_removed:
                 st.write("Nothing suspicious found.")
     st.markdown("**Sources**")
     if not res.sources:
