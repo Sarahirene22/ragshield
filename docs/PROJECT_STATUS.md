@@ -24,6 +24,10 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 
 - [x] Milestone 8.1: evidence panel no longer says "filtered"/"nothing suspicious" when those defenses are off; demo output shows whether the poisoned passage reached the model; MITRE citations show the technique (e.g. T1003 OS Credential Dumping)
 
+- [x] Milestone 9: presentable architecture diagram (PNG/SVG) and threat model v0.2 with defense-to-attack coverage and limitations
+
+- [x] Milestone 9.1: full-project architecture diagram (built vs planned) added to docs
+
 ## Next milestone
 - [ ] Review 1 package: demo script, presentable diagram and threat model, slides/report; then Month 3 evaluation
 
