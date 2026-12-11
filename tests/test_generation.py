@@ -178,3 +178,20 @@ def test_document_reference_markers_are_hidden_from_the_prompt():
     from ragshield.security.isolation import build_secure_prompt
     _, user2 = build_secure_prompt("q", res)
     assert "[146" not in user2 and "[387]" not in user2 and "can be mitigated by filtering" in user2
+
+
+def test_cut_off_passages_are_trimmed_and_marked():
+    from ragshield.generation.prompt import mark_truncation, prepare_passage
+    cut = ("including filtering out instructions from third-party data sources [146], de ")
+    assert prepare_passage(cut) == "including filtering out instructions from third-party data sources […]"
+    assert mark_truncation("Complete sentence.") == "Complete sentence."
+    assert mark_truncation("A list item:") == "A list item:"
+    assert mark_truncation("No punctuation at the end here") == "No punctuation at the end here […]"
+    s = Store(":memory:")
+    s.add_document("n.txt", "txt", "h", "t", [{"chunk_index": 0, "location": "page 66", "page": 66,
+                   "char_start": 0, "char_end": len(cut), "text": cut}])
+    res = TfidfRetriever(s.get_chunks()).search("filtering instructions third-party data", 1)
+    from ragshield.security.isolation import build_secure_prompt
+    for system, user in (build_prompt("q", res), build_secure_prompt("q", res)):
+        assert "sources […]" in user and ", de" not in user and "[146]" not in user
+        assert "cut off" in system

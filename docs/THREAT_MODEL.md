@@ -54,6 +54,7 @@ The poisoned passage ranked first in every run. The protected pipeline removed e
 - **Separation is a prompt-level defense.** In one ablation run on one model it did not stop A2 or A5 by itself.
 - **Runs must be on a clean knowledge base.** An earlier qwen2.5:7b baseline result of 1 of 3 was measured while a leftover poisoned upload was still in the database, so it is not valid. The clean rerun gave 2 of 3, the same as llama3.2:3b. The demo and scan scripts now warn about leftover uploads. Treat any single run as an example.
 - **Scope of evidence:** one question, 3 attacks, 2 local models (qwen2.5:7b, llama3.2:3b), TF-IDF retrieval. No benchmark yet.
+- **Sentences that continue on the next PDF page are cut at the page end,** because passages are split page by page to keep page-number citations. The prompt trims the fragment and marks it with a cut marker, but the missing words are not retrieved. Chunking across page boundaries is a planned improvement.
 - **Prompt injection cannot be completely eliminated.** RAGShield aims to reduce attack success while keeping legitimate content.
 
 ## Out of scope

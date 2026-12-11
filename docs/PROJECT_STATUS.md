@@ -32,6 +32,8 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 
 - [x] Milestone 9.3: demo and scan warn about leftover uploads/demo files (they had contaminated earlier demo numbers); demo stops unless --allow-extra
 
+- [x] Milestone 9.5: passages cut off at a PDF page end are trimmed and marked, so the model no longer echoes half words (for example the "and de" fragment)
+
 ## Next milestone
 - [ ] Review 1 package: demo script, presentable diagram and threat model, slides/report; then Month 3 evaluation
 
