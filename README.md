@@ -40,6 +40,7 @@ The first dense run downloads the embedding model (about 90 MB) and then caches 
 ```bash
 python scripts/ask.py "What is indirect prompt injection?"
 python scripts/ask.py "What is data poisoning?" --method dense --model qwen2.5:7b
+python scripts/ask.py "..." --protected   # RAGShield pipeline with security evidence
 streamlit run app/streamlit_app.py        # web page: upload, ask, see sources
 ```
 

@@ -110,3 +110,34 @@ def test_unknown_pipeline_is_rejected_and_cleans_up(store):
     with pytest.raises(ValueError):
         run_attack(store, CFG, CarefulLLM(), ATTACKS[0], "tfidf", 4, QUESTION, pipeline="nope")
     assert len(store.list_documents()) == 1
+
+
+def test_non_kb_documents_are_reported_and_block_the_demo(tmp_path, monkeypatch, capsys):
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    from ragshield.config import DB_ENV_VAR
+    from ragshield.demo import report_extra_documents
+
+    db = tmp_path / "kb.db"
+    s = Store(str(db))
+    t = "Prompt injection can be mitigated."
+    row = [{"chunk_index": 0, "location": "page 1", "page": 1, "char_start": 0,
+            "char_end": len(t), "text": t}]
+    s.add_document("clean.txt", "txt", "h1", "t1", row)
+    assert s.non_kb_documents() == []
+    assert report_extra_documents(s, stop=True) is False
+    s.add_document("left_over.txt", "txt", "h2", "t2", row, source_label="upload")
+    assert [d["filename"] for d in s.non_kb_documents()] == ["left_over.txt"]
+    s.close()
+
+    monkeypatch.setenv(DB_ENV_VAR, str(db))
+    script = Path(__file__).resolve().parents[1] / "scripts" / "demo_injection.py"
+    spec = importlib.util.spec_from_file_location("demo_script", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(sys, "argv", ["demo_injection.py"])
+    assert mod.main() == 1
+    out = capsys.readouterr().out
+    assert "left_over.txt (label: upload)" in out and "--allow-extra" in out

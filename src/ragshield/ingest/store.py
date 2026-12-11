@@ -112,6 +112,12 @@ class Store:
         sql += " ORDER BY c.doc_id, c.chunk_index"
         return [StoredChunk(**dict(r)) for r in self.conn.execute(sql, params)]
 
+    def non_kb_documents(self) -> list[sqlite3.Row]:
+        """Documents that are not part of the clean knowledge base (web uploads, demo files)."""
+        return self.conn.execute(
+            "SELECT id, filename, source_label FROM documents WHERE source_label != 'kb' ORDER BY id"
+        ).fetchall()
+
     def count_chunks(self) -> int:
         return self.conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
 

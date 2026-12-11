@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 
 from ragshield.config import load_config
-from ragshield.demo import ATTACKS, DEFAULT_QUESTION, run_attack
+from ragshield.demo import ATTACKS, DEFAULT_QUESTION, report_extra_documents, run_attack
 from ragshield.generation import LLMError, build_llm
 from ragshield.ingest.store import Store
 from ragshield.security import DEFENSE_NAMES, DefenseConfig
@@ -32,12 +32,16 @@ def main() -> int:
     ap.add_argument("--off", action="append", default=[], choices=DEFENSE_NAMES,
                     help="switch a defense off (repeatable), for ablation")
     ap.add_argument("--full", action="store_true", help="print complete answers")
+    ap.add_argument("--allow-extra", action="store_true",
+                    help="run even if the knowledge base contains uploads or demo files")
     args = ap.parse_args()
 
     cfg = load_config()
     store = Store(cfg["paths"]["db_path"])
     if store.count_chunks() == 0:
         print("The database is empty. Run: python scripts/ingest.py data/kb_pdfs")
+        return 1
+    if report_extra_documents(store, stop=not args.allow_extra):
         return 1
     llm = build_llm(cfg, args.model)
     k = args.k or cfg["retrieval"]["top_k"]

@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 from ragshield.config import load_config
+from ragshield.demo import report_extra_documents
 from ragshield.ingest.store import Store
 from ragshield.security import InjectionDetector
 
@@ -36,6 +37,7 @@ def main() -> int:
     if not chunks:
         print("The database is empty. Run: python scripts/ingest.py data/kb_pdfs")
         return 1
+    report_extra_documents(store, stop=False)
     det = InjectionDetector(threshold, descriptive_discount=discount)
 
     rows, flagged = [], []

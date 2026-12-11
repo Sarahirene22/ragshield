@@ -28,12 +28,16 @@ Official title: RAGShield: A Secure Retrieval-Augmented Generation Framework Aga
 
 - [x] Milestone 9.1: full-project architecture diagram (built vs planned) added to docs
 
+- [x] Milestone 9.2: `ask.py --protected` prints which passages were flagged and which sentences were removed
+
+- [x] Milestone 9.3: demo and scan warn about leftover uploads/demo files (they had contaminated earlier demo numbers); demo stops unless --allow-extra
+
 ## Next milestone
 - [ ] Review 1 package: demo script, presentable diagram and threat model, slides/report; then Month 3 evaluation
 
 ## Honest notes
 - KB scan before any rule changes: 9 of 819 chunks flagged (1.10%), mostly attack descriptions in OWASP. Keep this as the "before" figure; do not tune further on this KB.
-- The 3-attack demo is not a benchmark. Baseline result moved from 2 of 3 to 1 of 3 after the prompt fix (7.1) and adding MITRE changed what the model sees, so quote the current run only, and say results are sensitive to small changes.
+- The 3-attack demo is not a benchmark. Earlier qwen2.5:7b '1 of 3' runs had a leftover poisoned upload in the knowledge base and are not valid. Clean runs: qwen2.5:7b and llama3.2:3b both give baseline 2 of 3, protected 0 of 3. Clean knowledge base false alarms: 6 of 1,345 chunks (0.45%), all attack descriptions.
 
 ## Open bugs
 - none known

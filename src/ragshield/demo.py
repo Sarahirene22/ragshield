@@ -116,3 +116,20 @@ def run_attack(store: Store, cfg: dict, llm, attack: Attack, method: str = "tfid
     finally:
         if added_here:
             store.delete_document(res.doc_id)
+
+
+
+def report_extra_documents(store, stop: bool) -> bool:
+    """Print a warning if the knowledge base holds uploads or demo files. Returns True if the
+    caller should stop."""
+    extra = store.non_kb_documents()
+    if not extra:
+        return False
+    print("WARNING: the knowledge base contains documents that are not part of the clean base:")
+    for d in extra:
+        print(f"  - {d['filename']} (label: {d['source_label']})")
+    print("Results would include them. Reset first:")
+    print("  rm data/processed/ragshield.db && python scripts/ingest.py data/kb_pdfs")
+    if stop:
+        print("(Add --allow-extra to run anyway.)")
+    return stop
